@@ -1,4 +1,4 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics, Text } from 'pixi.js';
 import { EnemyType } from '../types';
 import { distance } from '../math';
 
@@ -42,6 +42,7 @@ export class Enemy {
   public container: Container;
   private shipGfx: Graphics;
   private uiGfx: Graphics;
+  private bossHpText?: Text;
 
   public spawnAngle: number;
   private spawnDist: number;
@@ -77,6 +78,22 @@ export class Enemy {
     this.uiGfx = new Graphics();
     this.container.addChild(this.shipGfx);
     this.container.addChild(this.uiGfx);
+
+    if (this.isBoss) {
+      this.bossHpText = new Text({
+        text: `${Math.ceil(this.hp)} / ${this.maxHp}`,
+        style: {
+          fontFamily: 'monospace',
+          fontSize: 11,
+          fontWeight: 'bold',
+          fill: 0xFFFFFF,
+          stroke: { color: 0x000000, width: 3 },
+        },
+      });
+      this.bossHpText.anchor.set(0.5, 0);
+      this.bossHpText.y = 24;
+      this.container.addChild(this.bossHpText);
+    }
   }
 
   public update(dt: number, centerX: number, centerY: number, stationRadius: number) {
@@ -256,6 +273,10 @@ export class Enemy {
       const shRatio = Math.max(0, this.shield / this.maxShield);
       this.uiGfx.rect(-barW / 2, barY - 3, barW * shRatio, 2)
         .fill({ color: 0x00CCFF, alpha: 0.95 });
+    }
+
+    if (this.bossHpText) {
+      this.bossHpText.text = `${Math.ceil(this.hp)} / ${this.maxHp}`;
     }
   }
 

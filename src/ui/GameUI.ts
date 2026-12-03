@@ -61,6 +61,11 @@ export class GameUI {
             <span id="stat-gold" class="gold-value">300</span>
           </div>
 
+          <div class="hud-stat score-stat">
+            <span class="stat-icon">★</span>
+            <span id="stat-score" class="val">0</span>
+          </div>
+
           <div class="hud-stat wave-stat">
             <div class="wave-info">
               <span id="stat-wave" class="wave-num">Волна 1</span>
@@ -111,6 +116,8 @@ export class GameUI {
               <div>Дуга атаки: <b id="tower-stat-arc">95°</b></div>
               <div>Цель: <b id="tower-stat-target" class="highlight-target">Рой</b></div>
               <div>Убито: <b id="tower-stat-kills">0</b></div>
+              <div>Выстрелов: <b id="tower-stat-shots">0</b></div>
+              <div>Сумм. урон: <b id="tower-stat-total-dmg">0</b></div>
             </div>
             <div class="tower-actions">
               <button id="btn-upgrade-tower" class="btn btn-primary">УЛУЧШИТЬ (150 ◈)</button>
@@ -444,6 +451,8 @@ export class GameUI {
     const tArc = document.getElementById('tower-stat-arc');
     const tTarget = document.getElementById('tower-stat-target');
     const tKills = document.getElementById('tower-stat-kills');
+    const tShots = document.getElementById('tower-stat-shots');
+    const tTotalDmg = document.getElementById('tower-stat-total-dmg');
     const btnUpgrade = document.getElementById('btn-upgrade-tower') as HTMLButtonElement | null;
     const btnRepair = document.getElementById('btn-repair-tower') as HTMLButtonElement | null;
     const btnEvolve = document.getElementById('btn-evolve-tower') as HTMLButtonElement | null;
@@ -458,7 +467,9 @@ export class GameUI {
     const arcDeg = Math.round((tower.arcAngleRad * 180) / Math.PI);
     if (tArc) tArc.textContent = `${arcDeg}°`;
     if (tTarget) tTarget.textContent = ENEMY_NAMES[tower.config.counterType].name;
-    if (tKills) tKills.textContent = `${tower.kills} (урон: ${tower.totalDamageDealt})`;
+    if (tKills) tKills.textContent = `${tower.kills}`;
+    if (tShots) tShots.textContent = `${tower.shotsFired}`;
+    if (tTotalDmg) tTotalDmg.textContent = `${tower.totalDamageDealt}`;
 
     if (btnUpgrade) {
       if (tower.level >= 5) {
@@ -611,7 +622,8 @@ export class GameUI {
     enemiesRemaining: number,
     isWaveBreak: boolean,
     waveBreakTimer: number,
-    nextWavePreview: string = ''
+    nextWavePreview: string = '',
+    score: number = 0
   ) {
     // Station HP & Shield
     const hpElem = document.getElementById('stat-station-hp');
@@ -634,6 +646,10 @@ export class GameUI {
     // Gold
     const goldElem = document.getElementById('stat-gold');
     if (goldElem) goldElem.textContent = `${gold}`;
+
+    // Score
+    const scoreElem = document.getElementById('stat-score');
+    if (scoreElem) scoreElem.textContent = `${score}`;
 
     // Wave status
     const waveElem = document.getElementById('stat-wave');

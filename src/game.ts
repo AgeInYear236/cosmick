@@ -548,6 +548,7 @@ export class Game {
     this.particles.update(dt, this.app.screen.width, this.app.screen.height);
 
     // 7. Update UI HUD
+    this.score = this.waveManager.currentWave * 250 + this.enemiesKilled * 15 + Math.round(this.totalDamageDealt * 0.1);
     this.ui.updateHud(
       this.baseStation,
       this.gold,
@@ -555,7 +556,8 @@ export class Game {
       this.waveManager.enemiesRemaining,
       this.waveManager.isBreak,
       this.waveManager.waveBreakTimer,
-      this.waveManager.getNextWavePreview()
+      this.waveManager.getNextWavePreview(),
+      this.score
     );
   }
 

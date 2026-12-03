@@ -2,6 +2,7 @@ import { Enemy, EnemyConfig } from '../entities/Enemy';
 import { EnemyType } from '../types';
 import { ENEMY_NAMES } from '../config/towers';
 import { sound } from '../audio';
+import balance from '../config/balance.json';
 
 export interface WaveGroup {
   type: EnemyType;
@@ -263,10 +264,11 @@ export class WaveManager {
     if (isBoss) {
       this.bossSpawnedForWave = this.currentWave;
     }
+    const { earlyRate, lateRate, earlyMaxWave } = balance.scaling;
     const waveScale =
-      this.currentWave <= 10
-        ? Math.pow(1.16, this.currentWave - 1)
-        : Math.pow(1.16, 9) * Math.pow(1.22, this.currentWave - 10);
+      this.currentWave <= earlyMaxWave
+        ? Math.pow(earlyRate, this.currentWave - 1)
+        : Math.pow(earlyRate, earlyMaxWave - 1) * Math.pow(lateRate, this.currentWave - earlyMaxWave);
 
     const config: EnemyConfig = this.getBaseEnemyConfig(type, waveScale, isBoss);
     const spawnAngle = Math.random() * Math.PI * 2;
@@ -279,92 +281,101 @@ export class WaveManager {
 
   private getBaseEnemyConfig(type: EnemyType, waveScale: number, isBoss: boolean): EnemyConfig {
     switch (type) {
-      case EnemyType.SWARM:
+      case EnemyType.SWARM: {
+        const b = balance.enemies.SWARM;
         return {
           type,
           name: 'Дрон Роя',
-          hp: Math.round(50 * waveScale),
-          speed: 80,
-          goldValue: 9,
-          baseDamage: 15,
+          hp: Math.round(b.hp * waveScale),
+          speed: b.speed,
+          goldValue: b.goldValue,
+          baseDamage: b.baseDamage,
           color: 0x00FFCC,
-          size: 10
+          size: b.size
         };
+      }
 
-      case EnemyType.SHIELDED:
+      case EnemyType.SHIELDED: {
+        const b = balance.enemies.SHIELDED;
         return {
           type,
           name: 'Щитовой Корвет',
-          hp: Math.round(110 * waveScale),
-          speed: 55,
-          goldValue: 18,
-          baseDamage: 75,
+          hp: Math.round(b.hp * waveScale),
+          speed: b.speed,
+          goldValue: b.goldValue,
+          baseDamage: b.baseDamage,
           color: 0x3388FF,
-          size: 15
+          size: b.size
         };
+      }
 
       case EnemyType.ARMORED: {
+        const baseArmored = balance.enemies.ARMORED;
         let bossMechanic: EnemyConfig['bossMechanic'];
         let bossName = 'Броне-Крейсер';
-        let bossSpeed = 42;
+        let stats = baseArmored;
         if (isBoss) {
           const mod = this.currentWave % 20;
           if (mod === 5) {
             bossMechanic = 'tank50';
             bossName = 'Дредноут-Танк [БОСС]';
-            bossSpeed = 20;
+            stats = balance.bosses.tank50;
           } else if (mod === 10) {
             bossMechanic = 'summoner';
             bossName = 'Авианосец Роя [БОСС]';
-            bossSpeed = 26;
+            stats = balance.bosses.summoner;
           } else if (mod === 15) {
             bossMechanic = 'splitter';
             bossName = 'Гидра-Делитель [БОСС]';
-            bossSpeed = 28;
+            stats = balance.bosses.splitter;
           } else {
             bossMechanic = 'portal';
             bossName = 'Портал-Флагман [БОСС]';
-            bossSpeed = 26;
+            stats = balance.bosses.portal;
           }
         }
         return {
           type,
           name: bossName,
-          hp: isBoss ? Math.round(1200 * waveScale) : Math.round(340 * waveScale),
-          speed: bossSpeed,
-          goldValue: isBoss ? 150 : 34,
-          baseDamage: isBoss ? 300 : 120,
+          hp: Math.round(stats.hp * waveScale),
+          speed: stats.speed,
+          goldValue: stats.goldValue,
+          baseDamage: stats.baseDamage,
           color: 0xFF5522,
-          size: isBoss ? 28 : 20,
+          size: stats.size,
           isBoss,
           bossMechanic,
           splitGeneration: 0
         };
       }
 
-      case EnemyType.STEALTH:
+      case EnemyType.STEALTH: {
+        const b = balance.enemies.STEALTH;
         return {
           type,
           name: 'Фантом-Фрегат',
-          hp: Math.round(110 * waveScale),
-          speed: 68,
-          goldValue: 22,
-          baseDamage: 60,
+          hp: Math.round(b.hp * waveScale),
+          speed: b.speed,
+          goldValue: b.goldValue,
+          baseDamage: b.baseDamage,
           color: 0xCC33FF,
-          size: 14
+          size: b.size
         };
+      }
 
-      case EnemyType.SABOTEUR:
+      case EnemyType.SABOTEUR: {
+        const b = balance.enemies.SABOTEUR;
         return {
           type,
           name: 'Дрон-Диверсант',
-          hp: Math.round(28 * waveScale),
-          speed: 95,
-          goldValue: 6,
-          baseDamage: 0,
+          hp: Math.round(b.hp * waveScale),
+          speed: b.speed,
+          goldValue: b.goldValue,
+          baseDamage: b.baseDamage,
           color: 0x94A3B8,
-          size: 7
+          size: b.size
         };
+      }
     }
   }
 
@@ -387,7 +398,7 @@ export class WaveManager {
     overrides?: Partial<EnemyConfig>
   ) {
     this.enemyIdCounter++;
-    const waveScale = Math.pow(1.12, Math.max(0, this.currentWave - 1));
+    const waveScale = Math.pow(balance.scaling.minionRate, Math.max(0, this.currentWave - 1));
     const config: EnemyConfig = {
       ...this.getBaseEnemyConfig(type, waveScale, false),
       ...overrides
